@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shows">
+<meta name="theme-color" content="#1b2a4a">
+<title>Show Menu</title>
+<style>
+  :root {
+    --bg: #1b2a4a;
+    --bg2: #24386a;
+    --card: #ffffff;
+    --ink: #1b2a4a;
+    --soft: #e8eefc;
+    --accent: #ffcc33;
+    --danger: #d9534f;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 30% 20%, var(--bg2), var(--bg));
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+    color: #fff;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* ---------- Kid view ---------- */
+  #pages {
+    position: absolute; inset: 0;
+    display: flex; overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  #pages::-webkit-scrollbar { display: none; }
+  .page {
+    flex: 0 0 100%; height: 100%; scroll-snap-align: start;
+    display: grid; gap: 3vmin;
+    padding: max(5vmin, env(safe-area-inset-top)) 11vmin 11vmin;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+  @media (orientation: portrait) {
+    .page { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }
+  }
+  .tile {
+    border: 0; padding: 0; margin: 0; cursor: pointer;
+    background: var(--card); border-radius: 4vmin; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 1.2vmin 0 rgba(0,0,0,.25);
+    transition: transform .12s ease;
+    min-height: 0;
+  }
+  .tile:active, .tile.pressed { transform: scale(.94); }
+  .tile img { flex: 1; min-height: 0; width: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .tile span {
+    color: var(--ink); font-weight: 800; font-size: clamp(16px, 3vmin, 30px);
+    padding: 1.4vmin 2vmin; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .arrow {
+    position: fixed; top: 50%; transform: translateY(-50%);
+    width: 9vmin; height: 9vmin; min-width: 56px; min-height: 56px;
+    border-radius: 50%; border: 0; background: var(--accent); color: var(--ink);
+    font-size: 5vmin; font-weight: 900; box-shadow: 0 .8vmin 0 rgba(0,0,0,.25);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .arrow:active { transform: translateY(-50%) scale(.92); }
+  #prev { left: 1vmin; }
+  #next { right: 1vmin; }
+  .arrow[hidden] { display: none; }
+
+  #dots {
+    position: fixed; left: 0; right: 0; bottom: max(3vmin, env(safe-area-inset-bottom));
+    display: flex; justify-content: center; gap: 2vmin; pointer-events: none;
+  }
+  #dots i { width: 2.4vmin; height: 2.4vmin; border-radius: 50%; background: rgba(255,255,255,.35); }
+  #dots i.on { background: var(--accent); }
+
+  #empty {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; gap: 2vmin;
+    font-size: 5vmin; font-weight: 800; padding: 8vmin;
+  }
+  #empty[hidden] { display: none; }
+  #empty small { font-size: 2.6vmin; font-weight: 500; opacity: .75; max-width: 70ch; }
+
+  #opening {
+    position: fixed; inset: 0; background: rgba(27,42,74,.92);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 7vmin; font-weight: 900;
+  }
+  #opening[hidden] { display: none; }
+
+  /* Hold-to-open grown-up button */
+  #grownup {
+    position: fixed; top: max(1.5vmin, env(safe-area-inset-top)); right: 1.5vmin;
+    width: 44px; height: 44px; border-radius: 50%; border: 0;
+    background: rgba(255,255,255,.12); color: rgba(255,255,255,.55); font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #grownup svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  #grownup circle { fill: none; stroke: var(--accent); stroke-width: 4; stroke-dasharray: 126; stroke-dashoffset: 126; }
+  #grownup.holding circle { transition: stroke-dashoffset 3s linear; stroke-dashoffset: 0; }
+
+  /* ---------- Grown-up panel ---------- */
+  #panel {
+    position: fixed; inset: 0; background: #f4f6fb; color: #1d2433;
+    overflow-y: auto; -webkit-user-select: text; user-select: text;
+    padding: max(20px, env(safe-area-inset-top)) 20px 40px;
+  }
+  #panel[hidden] { display: none; }
+  #panel .wrap { max-width: 760px; margin: 0 auto; }
+  #panel header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  #panel h1 { font-size: 24px; margin: 8px 0; }
+  #panel h2 { font-size: 18px; margin: 28px 0 10px; }
+  #panel p.help { color: #5a6478; font-size: 15px; line-height: 1.45; margin: 6px 0; }
+  .box { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+  input[type=text], input[type=url] {
+    width: 100%; font-size: 16px; padding: 12px; border-radius: 10px;
+    border: 1px solid #ccd3e0; background: #fff; color: #1d2433;
+  }
+  .btn {
+    font-size: 16px; font-weight: 600; padding: 11px 16px; border-radius: 10px; border: 0;
+    background: #2f5bd3; color: #fff; cursor: pointer;
+  }
+  .btn.quiet { background: #e3e8f3; color: #1d2433; }
+  .btn.small { padding: 8px 11px; font-size: 14px; }
+  .btn.danger { background: #fbe4e3; color: var(--danger); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  #photoPreview { width: 160px; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; background: #e3e8f3; display: block; margin-top: 8px; }
+  #formMsg { font-size: 14px; color: var(--danger); min-height: 1em; }
+  .list-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #edf0f6;
+  }
+  .list-item:last-child { border-bottom: 0; }
+  .list-item img { width: 72px; height: 54px; object-fit: cover; border-radius: 8px; flex: none; }
+  .list-item .meta { flex: 1; min-width: 0; }
+  .list-item .meta b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #e3e8f3; margin-top: 3px; }
+  .badge.disney { background: #dfe7ff; color: #1a3ea8; }
+  .badge.prime { background: #dff3ff; color: #0b6a99; }
+  .badge.other { background: #fff1d6; color: #8a5a00; }
+</style>
+</head>
+<body>
+
+<!-- Kid view -->
+<div id="pages" aria-label="Shows"></div>
+<div id="empty" hidden>
+  <div>📺 No shows yet</div>
+  <small>Grown-ups: press and hold the ⚙︎ button in the top-right corner for 3 seconds to add shows.</small>
+</div>
+<button class="arrow" id="prev" aria-label="Previous page" hidden>◀</button>
+<button class="arrow" id="next" aria-label="Next page" hidden>▶</button>
+<div id="dots"></div>
+<div id="opening" hidden>Here we go! 🎬</div>
+
+<button id="grownup" aria-label="Grown-up settings (press and hold)">
+  <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"></circle></svg>⚙︎
+</button>
+
+<!-- Grown-up panel -->
+<div id="panel" hidden>
+  <div class="wrap">
+    <header>
+      <h1>Grown-up settings</h1>
+      <button class="btn" id="done">Done</button>
+    </header>
+
+    <h2>Add a show</h2>
+    <div class="box">
+      <p class="help">
+        In the Disney+ or Prime Video app, open the show or movie, tap <b>Share</b>, then <b>Copy</b>.
+        Paste that link below.
+      </p>
+      <label for="fName">Name</label>
+      <input type="text" id="fName" placeholder="e.g. Bluey" autocomplete="off">
+      <label for="fLink">Link</label>
+      <input type="url" id="fLink" placeholder="https://www.disneyplus.com/…" autocomplete="off" autocapitalize="off">
+      <label for="fPhoto">Picture</label>
+      <input type="file" id="fPhoto" accept="image/*">
+      <img id="photoPreview" alt="" hidden>
+      <div class="row">
+        <button class="btn" id="save">Add to menu</button>
+        <span id="formMsg"></span>
+      </div>
+    </div>
+
+    <h2>On the menu</h2>
+    <div class="box" id="list"></div>
+
+    <h2>Backup</h2>
+    <div class="box">
+      <p class="help">The menu is saved on this iPad only. Save a backup file now and then, so you can restore it if it ever gets wiped.</p>
+      <div class="row">
+        <button class="btn quiet" id="exportBtn">Save backup file</button>
+        <button class="btn quiet" id="importBtn">Restore from backup</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORE_KEY = 'watchMenu.v1';
+  const PER_PAGE = 6;
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- Saving and loading ----------
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+    catch { return []; }
+  }
+  function save(items) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(items)); return true; }
+    catch { alert('The iPad is out of room for more pictures. Try removing a show or using smaller pictures.'); return false; }
+  }
+  let items = load();
+
+  function serviceOf(url) {
+    try {
+      const h = new URL(url).hostname;
+      if (h.includes('disneyplus') || h.includes('disney.com') || h.includes('dssott')) return 'disney';
+      if (h.includes('primevideo') || h.includes('amazon')) return 'prime';
+    } catch {}
+    return 'other';
+  }
+  const serviceLabel = { disney: 'Disney+', prime: 'Prime Video', other: 'Other link' };
+
+  // ---------- Kid view ----------
+  const pagesEl = $('pages');
+  function renderKid() {
+    pagesEl.innerHTML = '';
+    $('empty').hidden = items.length > 0;
+    const pageCount = Math.ceil(items.length / PER_PAGE);
+    for (let p = 0; p < pageCount; p++) {
+      const page = document.createElement('div');
+      page.className = 'page';
+      items.slice(p * PER_PAGE, (p + 1) * PER_PAGE).forEach((item) => {
+        const b = document.createElement('button');
+        b.className = 'tile';
+        b.setAttribute('aria-label', item.name);
+        const img = document.createElement('img');
+        img.src = item.photo; img.alt = ''; img.draggable = false;
+        const name = document.createElement('span');
+        name.textContent = item.name;
+        b.append(img, name);
+        b.addEventListener('click', () => openShow(item, b));
+        page.append(b);
+      });
+      pagesEl.append(page);
+    }
+    const dots = $('dots');
+    dots.innerHTML = pageCount > 1 ? '<i></i>'.repeat(pageCount) : '';
+    updateNav();
+  }
+
+  function currentPage() {
+    return Math.round(pagesEl.scrollLeft / Math.max(1, pagesEl.clientWidth));
+  }
+  function updateNav() {
+    const count = pagesEl.children.length;
+    const cur = currentPage();
+    $('prev').hidden = cur <= 0;
+    $('next').hidden = cur >= count - 1;
+    [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === cur));
+  }
+  function goPage(delta) {
+    pagesEl.scrollTo({ left: (currentPage() + delta) * pagesEl.clientWidth, behavior: 'smooth' });
+  }
+  pagesEl.addEventListener('scroll', () => requestAnimationFrame(updateNav), { passive: true });
+  $('prev').addEventListener('click', () => goPage(-1));
+  $('next').addEventListener('click', () => goPage(1));
+  window.addEventListener('resize', () => { updateNav(); });
+
+  let launching = false;
+  function openShow(item, tile) {
+    if (launching) return;            // ignore extra taps while opening
+    launching = true;
+    tile.classList.add('pressed');
+    $('opening').hidden = false;
+    setTimeout(() => { window.location.href = item.link; }, 350);
+    setTimeout(resetOpening, 4000);   // in case the app didn't open
+  }
+  function resetOpening() {
+    launching = false;
+    $('opening').hidden = true;
+    document.querySelectorAll('.tile.pressed').forEach((t) => t.classList.remove('pressed'));
+  }
+  // When he comes back from Disney+/Prime, clear the "Here we go" screen.
+  window.addEventListener('pageshow', resetOpening);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) resetOpening(); });
+
+  // ---------- Hold-to-open grown-up button ----------
+  const gu = $('grownup');
+  let holdTimer = null;
+  function startHold(e) {
+    e.preventDefault();
+    gu.classList.add('holding');
+    holdTimer = setTimeout(() => { cancelHold(); openPanel(); }, 3000);
+  }
+  function cancelHold() {
+    clearTimeout(holdTimer);
+    gu.classList.remove('holding');
+  }
+  gu.addEventListener('pointerdown', startHold);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => gu.addEventListener(ev, cancelHold));
+  gu.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ---------- Grown-up panel ----------
+  function openPanel() { renderList(); $('panel').hidden = false; }
+  $('done').addEventListener('click', () => {
+    $('panel').hidden = true;
+    renderKid();
+    pagesEl.scrollLeft = 0;
+    updateNav();
+  });
+
+  function renderList() {
+    const list = $('list');
+    list.innerHTML = '';
+    if (!items.length) {
+      list.innerHTML = '<p class="help">Nothing yet. Add a show above.</p>';
+      return;
+    }
+    items.forEach((item, i) => {
+      const row = document.createElement('div');
+      row.className = 'list-item';
+      const svc = serviceOf(item.link);
+      row.innerHTML = `
+        <img alt="">
+        <div class="meta"><b></b><span class="badge ${svc}">${serviceLabel[svc]}</span></div>
+        <button class="btn quiet small" data-act="up" aria-label="Move up">▲</button>
+        <button class="btn quiet small" data-act="down" aria-label="Move down">▼</button>
+        <button class="btn quiet small" data-act="test">Test</button>
+        <button class="btn danger small" data-act="del">Remove</button>`;
+      row.querySelector('img').src = item.photo;
+      row.querySelector('b').textContent = item.name;
+      row.querySelector('[data-act=up]').disabled = i === 0;
+      row.querySelector('[data-act=down]').disabled = i === items.length - 1;
+      row.addEventListener('click', (e) => {
+        const act = e.target.dataset && e.target.dataset.act;
+        if (!act) return;
+        if (act === 'up' && i > 0) [items[i - 1], items[i]] = [items[i], items[i - 1]];
+        if (act === 'down' && i < items.length - 1) [items[i + 1], items[i]] = [items[i], items[i + 1]];
+        if (act === 'del' && !confirm(`Remove "${item.name}" from the menu?`)) return;
+        if (act === 'del') items.splice(i, 1);
+        if (act === 'test') { window.location.href = item.link; return; }
+        save(items);
+        renderList();
+      });
+      list.append(row);
+    });
+  }
+
+  // Shrink photos so lots of them fit in the iPad's storage for this page.
+  function shrinkPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const max = 640;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  let pendingPhoto = null;
+  $('fPhoto').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      pendingPhoto = await shrinkPhoto(file);
+      $('photoPreview').src = pendingPhoto;
+      $('photoPreview').hidden = false;
+    } catch {
+      $('formMsg').textContent = "Couldn't read that picture. Try a different one.";
+    }
+  });
+
+  $('save').addEventListener('click', () => {
+    const name = $('fName').value.trim();
+    const link = $('fLink').value.trim();
+    const msg = $('formMsg');
+    msg.textContent = '';
+    if (!name) return (msg.textContent = 'Add a name.');
+    let ok = false;
+    try { ok = /^https?:$/.test(new URL(link).protocol); } catch {}
+    if (!ok) return (msg.textContent = 'Paste a full link starting with https://');
+    if (!pendingPhoto) return (msg.textContent = 'Pick a picture.');
+    const next = [...items, { name, link, photo: pendingPhoto }];
+    if (!save(next)) return;
+    items = next;
+    $('fName').value = ''; $('fLink').value = ''; $('fPhoto').value = '';
+    $('photoPreview').hidden = true; pendingPhoto = null;
+    renderList();
+  });
+
+  // ---------- Backup ----------
+  $('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(items)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'show-menu-backup.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data) || !data.every((x) => x && x.name && x.link && x.photo)) throw new Error();
+      if (!confirm(`Replace the current menu with ${data.length} shows from the backup?`)) return;
+      if (save(data)) { items = data; renderList(); }
+    } catch {
+      alert("That file doesn't look like a menu backup.");
+    }
+    e.target.value = '';
+  });
+
+  // Stop pinch-zoom and double-tap zoom on iPad.
+  // (Double-tap zoom is turned off in the CSS with touch-action.)
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+  renderKid();
+})();
+</script>
+</body>
+</html>
