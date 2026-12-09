@@ -7,23 +7,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Shows">
-<meta name="theme-color" content="#1b2a4a">
+<meta name="theme-color" content="#3a3d42">
 <title>Show Menu</title>
 <style>
   :root {
-    --bg: #1b2a4a;
-    --bg2: #24386a;
-    --card: #ffffff;
-    --ink: #1b2a4a;
+    --bg: #3a3d42;
+    --card: #ece8e1;
+    --ink: #4a4d52;
     --soft: #e8eefc;
-    --accent: #ffcc33;
+    --accent: #9aa0a8;
     --danger: #d9534f;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
   html, body {
     margin: 0; height: 100%; overflow: hidden;
-    background: radial-gradient(circle at 30% 20%, var(--bg2), var(--bg));
+    background: var(--bg);
     font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
     color: #fff;
     overscroll-behavior: none;
@@ -51,27 +50,26 @@
   }
   .tile {
     border: 0; padding: 0; margin: 0; cursor: pointer;
-    background: var(--card); border-radius: 4vmin; overflow: hidden;
+    background: var(--card); border-radius: 2.5vmin; overflow: hidden;
     display: flex; flex-direction: column;
-    box-shadow: 0 1.2vmin 0 rgba(0,0,0,.25);
-    transition: transform .12s ease;
+    transition: opacity .3s ease;
     min-height: 0;
   }
-  .tile:active, .tile.pressed { transform: scale(.94); }
+  .tile:active, .tile.pressed { opacity: .7; }
   .tile img { flex: 1; min-height: 0; width: 100%; object-fit: cover; display: block; pointer-events: none; }
   .tile span {
-    color: var(--ink); font-weight: 800; font-size: clamp(16px, 3vmin, 30px);
+    color: var(--ink); font-weight: 600; font-size: clamp(15px, 2.6vmin, 26px);
     padding: 1.4vmin 2vmin; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
   .arrow {
     position: fixed; top: 50%; transform: translateY(-50%);
     width: 9vmin; height: 9vmin; min-width: 56px; min-height: 56px;
-    border-radius: 50%; border: 0; background: var(--accent); color: var(--ink);
-    font-size: 5vmin; font-weight: 900; box-shadow: 0 .8vmin 0 rgba(0,0,0,.25);
+    border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #d8d4cd;
+    font-size: 4vmin;
     display: flex; align-items: center; justify-content: center;
   }
-  .arrow:active { transform: translateY(-50%) scale(.92); }
+  .arrow:active { background: rgba(255,255,255,.22); }
   #prev { left: 1vmin; }
   #next { right: 1vmin; }
   .arrow[hidden] { display: none; }
@@ -80,21 +78,21 @@
     position: fixed; left: 0; right: 0; bottom: max(3vmin, env(safe-area-inset-bottom));
     display: flex; justify-content: center; gap: 2vmin; pointer-events: none;
   }
-  #dots i { width: 2.4vmin; height: 2.4vmin; border-radius: 50%; background: rgba(255,255,255,.35); }
-  #dots i.on { background: var(--accent); }
+  #dots i { width: 1.6vmin; height: 1.6vmin; border-radius: 50%; background: rgba(255,255,255,.18); }
+  #dots i.on { background: rgba(255,255,255,.5); }
 
   #empty {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; text-align: center; gap: 2vmin;
-    font-size: 5vmin; font-weight: 800; padding: 8vmin;
+    font-size: 4vmin; font-weight: 600; padding: 8vmin; color: #d8d4cd;
   }
   #empty[hidden] { display: none; }
   #empty small { font-size: 2.6vmin; font-weight: 500; opacity: .75; max-width: 70ch; }
 
   #opening {
-    position: fixed; inset: 0; background: rgba(27,42,74,.92);
+    position: fixed; inset: 0; background: rgba(58,61,66,.94);
     display: flex; align-items: center; justify-content: center;
-    font-size: 7vmin; font-weight: 900;
+    font-size: 4vmin; font-weight: 500; color: #d8d4cd;
   }
   #opening[hidden] { display: none; }
 
@@ -102,7 +100,7 @@
   #grownup {
     position: fixed; top: max(1.5vmin, env(safe-area-inset-top)); right: 1.5vmin;
     width: 44px; height: 44px; border-radius: 50%; border: 0;
-    background: rgba(255,255,255,.12); color: rgba(255,255,255,.55); font-size: 20px;
+    background: rgba(255,255,255,.06); color: rgba(255,255,255,.3); font-size: 20px;
     display: flex; align-items: center; justify-content: center;
   }
   #grownup svg { position: absolute; inset: 0; transform: rotate(-90deg); }
@@ -155,13 +153,13 @@
 <!-- Kid view -->
 <div id="pages" aria-label="Shows"></div>
 <div id="empty" hidden>
-  <div>📺 No shows yet</div>
+  <div>No shows yet</div>
   <small>Grown-ups: press and hold the ⚙︎ button in the top-right corner for 3 seconds to add shows.</small>
 </div>
 <button class="arrow" id="prev" aria-label="Previous page" hidden>◀</button>
 <button class="arrow" id="next" aria-label="Next page" hidden>▶</button>
 <div id="dots"></div>
-<div id="opening" hidden>Here we go! 🎬</div>
+<div id="opening" hidden>Opening…</div>
 
 <button id="grownup" aria-label="Grown-up settings (press and hold)">
   <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"></circle></svg>⚙︎
