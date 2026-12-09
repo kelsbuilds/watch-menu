@@ -40,12 +40,12 @@ Then open http://localhost:8765 in your browser.
 
 ## Putting it on the iPad
 
-The iPad needs to load the page from a web address. The free, simple way is GitHub Pages:
+The menu is published with GitHub Pages at **https://kelsbuilds.github.io/watch-menu/**
+(served from the `first-version` branch; change it in the repo's Settings → Pages).
+Pushing new commits to that branch updates the live menu within a minute or two.
 
-1. Push this repo to GitHub.
-2. In the repo on github.com: **Settings → Pages → Branch: main → Save**.
-3. On the iPad, open the Pages address in **Safari**, tap **Share → Add to Home Screen**.
-4. Open it from the new home-screen icon. It opens full-screen, like an app.
+1. On the iPad, open that address in **Safari**, tap **Share → Add to Home Screen**.
+2. Open it from the new home-screen icon. It opens full-screen, like an app.
 
 Set up the shows from the home-screen icon, not from Safari:
 they keep separate copies of the saved menu.
