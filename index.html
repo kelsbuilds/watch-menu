@@ -14,8 +14,7 @@
     --bg: #3a3d42;
     --card: #ece8e1;
     --ink: #4a4d52;
-    --soft: #e8eefc;
-    --accent: #9aa0a8;
+    --text: #d8d4cd;
     --danger: #d9534f;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -30,6 +29,7 @@
     -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none;
   }
+  img { -webkit-user-drag: none; }
 
   /* ---------- Kid view ---------- */
   #pages {
@@ -41,7 +41,7 @@
   .page {
     flex: 0 0 100%; height: 100%; scroll-snap-align: start;
     display: grid; gap: 3vmin;
-    padding: max(5vmin, env(safe-area-inset-top)) 11vmin 11vmin;
+    padding: max(6vmin, env(safe-area-inset-top)) 13vmin max(9vmin, calc(env(safe-area-inset-bottom) + 5vmin));
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(2, 1fr);
   }
@@ -49,71 +49,100 @@
     .page { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }
   }
   .tile {
-    border: 0; padding: 0; margin: 0; cursor: pointer;
+    text-decoration: none; cursor: pointer;
     background: var(--card); border-radius: 2.5vmin; overflow: hidden;
     display: flex; flex-direction: column;
     transition: opacity .3s ease;
     min-height: 0;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    border: 0; padding: 0; font: inherit; text-align: center;
   }
   .tile:active, .tile.pressed { opacity: .7; }
-  .tile img { flex: 1; min-height: 0; width: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .tile img, .tile .art { flex: 1; min-height: 0; width: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .tile .art { display: flex; align-items: center; justify-content: center; }
+  .tile .art svg { width: 45%; height: 70%; }
   .tile span {
     color: var(--ink); font-weight: 600; font-size: clamp(15px, 2.6vmin, 26px);
     padding: 1.4vmin 2vmin; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    pointer-events: none;
   }
 
   .arrow {
     position: fixed; top: 50%; transform: translateY(-50%);
-    width: 9vmin; height: 9vmin; min-width: 56px; min-height: 56px;
-    border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #d8d4cd;
+    width: 10vmin; height: 10vmin; min-width: 64px; min-height: 64px;
+    border-radius: 50%; border: 0; background: rgba(255,255,255,.2); color: var(--text);
     font-size: 4vmin;
     display: flex; align-items: center; justify-content: center;
   }
-  .arrow:active { background: rgba(255,255,255,.22); }
-  #prev { left: 1vmin; }
-  #next { right: 1vmin; }
-  .arrow[hidden] { display: none; }
+  .arrow:active { background: rgba(255,255,255,.3); }
+  #prev { left: max(1.5vmin, env(safe-area-inset-left)); }
+  #next { right: max(1.5vmin, env(safe-area-inset-right)); }
 
   #dots {
     position: fixed; left: 0; right: 0; bottom: max(3vmin, env(safe-area-inset-bottom));
     display: flex; justify-content: center; gap: 2vmin; pointer-events: none;
   }
-  #dots i { width: 1.6vmin; height: 1.6vmin; border-radius: 50%; background: rgba(255,255,255,.18); }
-  #dots i.on { background: rgba(255,255,255,.5); }
+  #dots i { width: 1.8vmin; height: 1.8vmin; border-radius: 50%; background: rgba(255,255,255,.2); }
+  #dots i.on { background: rgba(255,255,255,.55); }
 
   #empty {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; text-align: center; gap: 2vmin;
-    font-size: 4vmin; font-weight: 600; padding: 8vmin; color: #d8d4cd;
+    font-size: 4vmin; font-weight: 600; padding: 8vmin; color: var(--text);
   }
-  #empty[hidden] { display: none; }
   #empty small { font-size: 2.6vmin; font-weight: 500; opacity: .75; max-width: 70ch; }
 
   #opening {
     position: fixed; inset: 0; background: rgba(58,61,66,.94);
     display: flex; align-items: center; justify-content: center;
-    font-size: 4vmin; font-weight: 500; color: #d8d4cd;
+    font-size: 4vmin; font-weight: 500; color: var(--text);
   }
-  #opening[hidden] { display: none; }
 
-  /* Hold-to-open grown-up button */
+  /* Hold-to-open grown-up button: small, quiet, out of the way */
   #grownup {
-    position: fixed; top: max(1.5vmin, env(safe-area-inset-top)); right: 1.5vmin;
-    width: 44px; height: 44px; border-radius: 50%; border: 0;
+    position: fixed; top: max(1.5vmin, env(safe-area-inset-top)); right: max(1.5vmin, env(safe-area-inset-right));
+    width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0;
     background: rgba(255,255,255,.06); color: rgba(255,255,255,.3); font-size: 20px;
     display: flex; align-items: center; justify-content: center;
   }
   #grownup svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-  #grownup circle { fill: none; stroke: var(--accent); stroke-width: 4; stroke-dasharray: 126; stroke-dashoffset: 126; }
+  #grownup circle { fill: none; stroke: var(--text); stroke-width: 3; stroke-dasharray: 126; stroke-dashoffset: 126; }
   #grownup.holding circle { transition: stroke-dashoffset 3s linear; stroke-dashoffset: 0; }
+
+  /* ---------- Game screen ---------- */
+  #game { position: fixed; inset: 0; background: var(--bg); touch-action: none; }
+  #gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  .game-btn {
+    position: absolute; width: 84px; height: 84px; border-radius: 50%; border: 0; padding: 0;
+    background: rgba(255,255,255,.18); color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .game-btn:active { background: rgba(255,255,255,.3); }
+  .game-btn svg { width: 46px; height: 46px; }
+  #homeBtn { top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); }
+  #nextLetter { bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); }
+
+  /* ---------- Grown-up check ---------- */
+  #gate {
+    position: fixed; inset: 0; background: rgba(30,32,35,.97); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    font-size: 20px; text-align: center; padding: 20px;
+  }
+  #gate .keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; }
+  #gate .keys button {
+    height: 72px; border-radius: 14px; border: 0; font-size: 28px; font-weight: 600;
+    background: rgba(255,255,255,.12); color: var(--text);
+  }
+  #gate .keys button:active { background: rgba(255,255,255,.25); }
+  #gate .cancel { background: none; border: 0; color: var(--text); font-size: 17px; text-decoration: underline; }
 
   /* ---------- Grown-up panel ---------- */
   #panel {
     position: fixed; inset: 0; background: #f4f6fb; color: #1d2433;
-    overflow-y: auto; -webkit-user-select: text; user-select: text;
+    overflow-y: auto; -webkit-user-select: text; user-select: text; touch-action: auto;
     padding: max(20px, env(safe-area-inset-top)) 20px 40px;
   }
-  #panel[hidden] { display: none; }
   #panel .wrap { max-width: 760px; margin: 0 auto; }
   #panel header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   #panel h1 { font-size: 24px; margin: 8px 0; }
@@ -121,26 +150,29 @@
   #panel p.help { color: #5a6478; font-size: 15px; line-height: 1.45; margin: 6px 0; }
   .box { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+  label.check { display: flex; gap: 10px; align-items: center; font-weight: 500; font-size: 16px; margin: 8px 0; }
+  label.check input { width: 22px; height: 22px; }
   input[type=text], input[type=url] {
     width: 100%; font-size: 16px; padding: 12px; border-radius: 10px;
     border: 1px solid #ccd3e0; background: #fff; color: #1d2433;
   }
   .btn {
     font-size: 16px; font-weight: 600; padding: 11px 16px; border-radius: 10px; border: 0;
-    background: #2f5bd3; color: #fff; cursor: pointer;
+    background: #2f5bd3; color: #fff; cursor: pointer; text-decoration: none; display: inline-block;
   }
   .btn.quiet { background: #e3e8f3; color: #1d2433; }
   .btn.small { padding: 8px 11px; font-size: 14px; }
   .btn.danger { background: #fbe4e3; color: var(--danger); }
+  .btn:disabled { opacity: .35; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
   #photoPreview { width: 160px; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; background: #e3e8f3; display: block; margin-top: 8px; }
   #formMsg { font-size: 14px; color: var(--danger); min-height: 1em; }
   .list-item {
-    display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #edf0f6;
+    display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #edf0f6; flex-wrap: wrap;
   }
   .list-item:last-child { border-bottom: 0; }
   .list-item img { width: 72px; height: 54px; object-fit: cover; border-radius: 8px; flex: none; }
-  .list-item .meta { flex: 1; min-width: 0; }
+  .list-item .meta { flex: 1; min-width: 140px; }
   .list-item .meta b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #e3e8f3; margin-top: 3px; }
   .badge.disney { background: #dfe7ff; color: #1a3ea8; }
@@ -164,6 +196,24 @@
 <button id="grownup" aria-label="Grown-up settings (press and hold)">
   <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"></circle></svg>⚙︎
 </button>
+
+<!-- Game screen -->
+<div id="game" hidden>
+  <canvas id="gameCanvas"></canvas>
+  <button class="game-btn" id="homeBtn" aria-label="Back to menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+  </button>
+  <button class="game-btn" id="nextLetter" aria-label="Next letter" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+</div>
+
+<!-- Grown-up check (a toddler can't read the words) -->
+<div id="gate" hidden>
+  <div id="gateText"></div>
+  <div class="keys" id="gateKeys"></div>
+  <button class="cancel" id="gateCancel">Cancel</button>
+</div>
 
 <!-- Grown-up panel -->
 <div id="panel" hidden>
@@ -195,6 +245,13 @@
     <h2>On the menu</h2>
     <div class="box" id="list"></div>
 
+    <h2>Games</h2>
+    <div class="box">
+      <label class="check"><input type="checkbox" id="sGames"> Show games on the menu (Bubbles, Letters, Paint)</label>
+      <label class="check"><input type="checkbox" id="sSound"> Soft sounds and spoken letters in games</label>
+      <p class="help">Games appear after the shows. iPads don't have a vibration motor, so games use gentle sounds and visuals instead.</p>
+    </div>
+
     <h2>Backup</h2>
     <div class="box">
       <p class="help">The menu is saved on this iPad only. Save a backup file now and then, so you can restore it if it ever gets wiped.</p>
@@ -207,22 +264,32 @@
   </div>
 </div>
 
+<script src="games.js"></script>
 <script>
 (() => {
   const STORE_KEY = 'watchMenu.v1';
+  const SETTINGS_KEY = 'watchMenu.settings';
+  const PAGE_KEY = 'watchMenu.page';
   const PER_PAGE = 6;
   const $ = (id) => document.getElementById(id);
 
   // ---------- Saving and loading ----------
-  function load() {
-    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
-    catch { return []; }
+  function readJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
   }
-  function save(items) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(items)); return true; }
+  function save(next) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(next)); return true; }
     catch { alert('The iPad is out of room for more pictures. Try removing a show or using smaller pictures.'); return false; }
   }
-  let items = load();
+  let items = readJSON(STORE_KEY, []);
+  if (!Array.isArray(items)) items = [];
+  const settings = Object.assign({ games: true, sound: true }, readJSON(SETTINGS_KEY, {}));
+  function saveSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+    Games.Sound.enabled = settings.sound;
+  }
+  Games.Sound.enabled = settings.sound;
 
   function serviceOf(url) {
     try {
@@ -234,32 +301,76 @@
   }
   const serviceLabel = { disney: 'Disney+', prime: 'Prime Video', other: 'Other link' };
 
+  // Games shown as tiles after the shows, with simple drawn pictures.
+  const GAME_TILES = [
+    { game: 'bubbles', name: 'Bubbles', bg: '#8a9ec4',
+      svg: '<svg viewBox="0 0 100 100"><circle cx="38" cy="58" r="24" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="3"/><circle cx="70" cy="32" r="15" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="3"/><circle cx="74" cy="72" r="9" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="3"/></svg>' },
+    { game: 'letters', name: 'Letters', bg: '#8fae8b',
+      svg: '<svg viewBox="0 0 100 100"><text x="50" y="80" text-anchor="middle" font-size="86" font-weight="800" font-family="ui-rounded, system-ui, sans-serif" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6">A</text></svg>' },
+    { game: 'paint', name: 'Paint', bg: '#c98a7a',
+      svg: '<svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-width="10"><path d="M14 70 C 30 30, 45 30, 50 55 S 75 80, 88 34" stroke="#fff"/></svg>' },
+  ];
+
   // ---------- Kid view ----------
   const pagesEl = $('pages');
+  // Shows fill pages of 6; games always get their own last page,
+  // so they're in the same place every time.
+  function pageGroups() {
+    const groups = [];
+    for (let i = 0; i < items.length; i += PER_PAGE) groups.push(items.slice(i, i + PER_PAGE));
+    if (settings.games) groups.push(GAME_TILES);
+    return groups;
+  }
   function renderKid() {
+    const groups = pageGroups();
     pagesEl.innerHTML = '';
-    $('empty').hidden = items.length > 0;
-    const pageCount = Math.ceil(items.length / PER_PAGE);
-    for (let p = 0; p < pageCount; p++) {
+    $('empty').hidden = groups.length > 0;
+    const pageCount = groups.length;
+    groups.forEach((group) => {
       const page = document.createElement('div');
       page.className = 'page';
-      items.slice(p * PER_PAGE, (p + 1) * PER_PAGE).forEach((item) => {
-        const b = document.createElement('button');
-        b.className = 'tile';
-        b.setAttribute('aria-label', item.name);
-        const img = document.createElement('img');
-        img.src = item.photo; img.alt = ''; img.draggable = false;
-        const name = document.createElement('span');
-        name.textContent = item.name;
-        b.append(img, name);
-        b.addEventListener('click', () => openShow(item, b));
-        page.append(b);
-      });
+      group.forEach((entry) => page.append(makeTile(entry)));
       pagesEl.append(page);
-    }
-    const dots = $('dots');
-    dots.innerHTML = pageCount > 1 ? '<i></i>'.repeat(pageCount) : '';
+    });
+    $('dots').innerHTML = pageCount > 1 ? '<i></i>'.repeat(pageCount) : '';
     updateNav();
+  }
+
+  function makeTile(entry) {
+    const name = document.createElement('span');
+    name.textContent = entry.name;
+    if (entry.game) {
+      const b = document.createElement('button');
+      b.className = 'tile';
+      b.setAttribute('aria-label', entry.name);
+      const art = document.createElement('div');
+      art.className = 'art';
+      art.style.background = entry.bg;
+      art.innerHTML = entry.svg;
+      b.append(art, name);
+      b.addEventListener('click', () => openGame(entry.game));
+      return b;
+    }
+    // A real link, so iPadOS treats the tap as the person opening it
+    // (that's what lets it hand off to the Disney+ or Prime Video app).
+    const a = document.createElement('a');
+    a.className = 'tile';
+    a.href = entry.link;
+    a.setAttribute('aria-label', entry.name);
+    a.draggable = false;
+    const img = document.createElement('img');
+    img.src = entry.photo; img.alt = ''; img.draggable = false;
+    a.append(img, name);
+    a.addEventListener('click', (e) => {
+      if (launching) { e.preventDefault(); return; } // ignore extra taps while opening
+      launching = true;
+      a.classList.add('pressed');
+      $('opening').hidden = false;
+      clearTimeout(openingTimer);
+      openingTimer = setTimeout(resetOpening, 4000); // in case the app didn't open
+    });
+    a.addEventListener('contextmenu', (e) => e.preventDefault());
+    return a;
   }
 
   function currentPage() {
@@ -272,31 +383,75 @@
     $('next').hidden = cur >= count - 1;
     [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === cur));
   }
-  function goPage(delta) {
-    pagesEl.scrollTo({ left: (currentPage() + delta) * pagesEl.clientWidth, behavior: 'smooth' });
+  function showPage(n, smooth) {
+    const max = Math.max(0, pagesEl.children.length - 1);
+    n = Math.min(max, Math.max(0, n));
+    pagesEl.scrollTo({ left: n * pagesEl.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
+    if (!smooth) pageNow = n;
+    updateNav();
   }
-  pagesEl.addEventListener('scroll', () => requestAnimationFrame(updateNav), { passive: true });
-  $('prev').addEventListener('click', () => goPage(-1));
-  $('next').addEventListener('click', () => goPage(1));
-  window.addEventListener('resize', () => { updateNav(); });
+  // Remember which page is showing, for turning the iPad and for coming back later.
+  let pageNow = 0;
+  let resizing = false;
+  let saveTimer;
+  pagesEl.addEventListener('scroll', () => {
+    requestAnimationFrame(updateNav);
+    if (resizing) return; // page widths are changing; the position means nothing yet
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      pageNow = currentPage();
+      try { localStorage.setItem(PAGE_KEY, pageNow); } catch {}
+    }, 200);
+  }, { passive: true });
+  $('prev').addEventListener('click', () => showPage(currentPage() - 1, true));
+  $('next').addEventListener('click', () => showPage(currentPage() + 1, true));
+
+  // Keep the same page in view when the iPad is turned.
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    resizing = true;
+    clearTimeout(saveTimer);
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      showPage(pageNow, false);
+      resizing = false;
+      if (currentGame) startGame(currentGame); // redraw the game at the new size
+    }, 150);
+  });
 
   let launching = false;
-  function openShow(item, tile) {
-    if (launching) return;            // ignore extra taps while opening
-    launching = true;
-    tile.classList.add('pressed');
-    $('opening').hidden = false;
-    setTimeout(() => { window.location.href = item.link; }, 350);
-    setTimeout(resetOpening, 4000);   // in case the app didn't open
-  }
+  let openingTimer;
   function resetOpening() {
     launching = false;
+    clearTimeout(openingTimer);
     $('opening').hidden = true;
     document.querySelectorAll('.tile.pressed').forEach((t) => t.classList.remove('pressed'));
   }
-  // When he comes back from Disney+/Prime, clear the "Here we go" screen.
+  // When he comes back from Disney+/Prime, clear the "Opening…" screen.
   window.addEventListener('pageshow', resetOpening);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) resetOpening(); });
+
+  // ---------- Games ----------
+  let currentGame = null;
+  function startGame(name) {
+    currentGame = name;
+    const run = Games.start(name, $('gameCanvas'));
+    $('nextLetter').hidden = !run.next;
+    $('nextLetter').onclick = run.next ? () => run.next() : null;
+  }
+  function openGame(name) {
+    Games.Sound.unlock(); // sound on iPad must start from a tap
+    $('game').hidden = false;
+    startGame(name);
+  }
+  function closeGame() {
+    Games.stop();
+    currentGame = null;
+    $('game').hidden = true;
+  }
+  $('homeBtn').addEventListener('click', closeGame);
+  // Leaving the app mid-game: stop the game so it isn't running in the background.
+  document.addEventListener('visibilitychange', () => { if (document.hidden && currentGame) closeGame(); });
 
   // ---------- Hold-to-open grown-up button ----------
   const gu = $('grownup');
@@ -304,7 +459,7 @@
   function startHold(e) {
     e.preventDefault();
     gu.classList.add('holding');
-    holdTimer = setTimeout(() => { cancelHold(); openPanel(); }, 3000);
+    holdTimer = setTimeout(() => { cancelHold(); openGate(); }, 3000);
   }
   function cancelHold() {
     clearTimeout(holdTimer);
@@ -314,14 +469,54 @@
   ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => gu.addEventListener(ev, cancelHold));
   gu.addEventListener('contextmenu', (e) => e.preventDefault());
 
+  // ---------- Grown-up check: tap three numbers written as words ----------
+  const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+  let gateCode = [];
+  let gateEntered = [];
+  let gateTimer;
+  function openGate() {
+    const pool = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+    gateCode = pool.slice(0, 3);
+    gateEntered = [];
+    $('gateText').textContent = `Grown-ups: tap ${WORDS[gateCode[0]]}, then ${WORDS[gateCode[1]]}, then ${WORDS[gateCode[2]]}.`;
+    const keys = $('gateKeys');
+    keys.innerHTML = '';
+    for (let n = 1; n <= 9; n++) {
+      const b = document.createElement('button');
+      b.textContent = n;
+      b.addEventListener('click', () => {
+        gateEntered.push(n);
+        const i = gateEntered.length - 1;
+        if (gateEntered[i] !== gateCode[i]) return closeGate();
+        if (gateEntered.length === 3) { closeGate(); openPanel(); }
+      });
+      keys.append(b);
+    }
+    $('gate').hidden = false;
+    clearTimeout(gateTimer);
+    gateTimer = setTimeout(closeGate, 20000);
+  }
+  function closeGate() {
+    clearTimeout(gateTimer);
+    $('gate').hidden = true;
+  }
+  $('gateCancel').addEventListener('click', closeGate);
+
   // ---------- Grown-up panel ----------
-  function openPanel() { renderList(); $('panel').hidden = false; }
+  function openPanel() {
+    renderList();
+    $('sGames').checked = settings.games;
+    $('sSound').checked = settings.sound;
+    $('panel').hidden = false;
+    $('panel').scrollTop = 0;
+  }
   $('done').addEventListener('click', () => {
     $('panel').hidden = true;
     renderKid();
-    pagesEl.scrollLeft = 0;
-    updateNav();
+    showPage(0, false);
   });
+  $('sGames').addEventListener('change', (e) => { settings.games = e.target.checked; saveSettings(); });
+  $('sSound').addEventListener('change', (e) => { settings.sound = e.target.checked; saveSettings(); });
 
   function renderList() {
     const list = $('list');
@@ -339,21 +534,24 @@
         <div class="meta"><b></b><span class="badge ${svc}">${serviceLabel[svc]}</span></div>
         <button class="btn quiet small" data-act="up" aria-label="Move up">▲</button>
         <button class="btn quiet small" data-act="down" aria-label="Move down">▼</button>
-        <button class="btn quiet small" data-act="test">Test</button>
+        <a class="btn quiet small" data-act="test">Test</a>
         <button class="btn danger small" data-act="del">Remove</button>`;
       row.querySelector('img').src = item.photo;
       row.querySelector('b').textContent = item.name;
+      row.querySelector('[data-act=test]').href = item.link;
       row.querySelector('[data-act=up]').disabled = i === 0;
       row.querySelector('[data-act=down]').disabled = i === items.length - 1;
       row.addEventListener('click', (e) => {
         const act = e.target.dataset && e.target.dataset.act;
-        if (!act) return;
-        if (act === 'up' && i > 0) [items[i - 1], items[i]] = [items[i], items[i - 1]];
-        if (act === 'down' && i < items.length - 1) [items[i + 1], items[i]] = [items[i], items[i + 1]];
-        if (act === 'del' && !confirm(`Remove "${item.name}" from the menu?`)) return;
-        if (act === 'del') items.splice(i, 1);
-        if (act === 'test') { window.location.href = item.link; return; }
-        save(items);
+        if (!act || act === 'test') return;
+        const next = [...items];
+        if (act === 'up' && i > 0) [next[i - 1], next[i]] = [next[i], next[i - 1]];
+        if (act === 'down' && i < next.length - 1) [next[i + 1], next[i]] = [next[i], next[i + 1]];
+        if (act === 'del') {
+          if (!confirm(`Remove "${item.name}" from the menu?`)) return;
+          next.splice(i, 1);
+        }
+        if (save(next)) items = next;
         renderList();
       });
       list.append(row);
@@ -363,48 +561,51 @@
   // Shrink photos so lots of them fit in the iPad's storage for this page.
   function shrinkPhoto(file) {
     return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = reject;
-      reader.onload = () => {
-        const img = new Image();
-        img.onerror = reject;
-        img.onload = () => {
-          const max = 640;
-          const scale = Math.min(1, max / Math.max(img.width, img.height));
-          const c = document.createElement('canvas');
-          c.width = Math.round(img.width * scale);
-          c.height = Math.round(img.height * scale);
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          resolve(c.toDataURL('image/jpeg', 0.8));
-        };
-        img.src = reader.result;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onerror = () => { URL.revokeObjectURL(url); reject(); };
+      img.onload = () => {
+        const max = 640;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.8));
       };
-      reader.readAsDataURL(file);
+      img.src = url;
     });
   }
 
   let pendingPhoto = null;
   $('fPhoto').addEventListener('change', async (e) => {
     const file = e.target.files[0];
+    $('formMsg').textContent = '';
     if (!file) return;
     try {
       pendingPhoto = await shrinkPhoto(file);
       $('photoPreview').src = pendingPhoto;
       $('photoPreview').hidden = false;
     } catch {
+      pendingPhoto = null;
       $('formMsg').textContent = "Couldn't read that picture. Try a different one.";
     }
   });
 
+  // People often paste the whole share message ("Watch Bluey on Disney+ https://…").
+  function findLink(text) {
+    const m = text.match(/https?:\/\/\S+/);
+    return m ? m[0].replace(/[).,]+$/, '') : '';
+  }
+
   $('save').addEventListener('click', () => {
     const name = $('fName').value.trim();
-    const link = $('fLink').value.trim();
+    const link = findLink($('fLink').value.trim());
     const msg = $('formMsg');
     msg.textContent = '';
     if (!name) return (msg.textContent = 'Add a name.');
-    let ok = false;
-    try { ok = /^https?:$/.test(new URL(link).protocol); } catch {}
-    if (!ok) return (msg.textContent = 'Paste a full link starting with https://');
+    if (!link) return (msg.textContent = 'Paste a full link starting with https://');
     if (!pendingPhoto) return (msg.textContent = 'Pick a picture.');
     const next = [...items, { name, link, photo: pendingPhoto }];
     if (!save(next)) return;
@@ -429,7 +630,9 @@
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      if (!Array.isArray(data) || !data.every((x) => x && x.name && x.link && x.photo)) throw new Error();
+      const ok = (x) => x && typeof x.name === 'string' && /^https?:\/\//.test(x.link)
+        && typeof x.photo === 'string' && x.photo.startsWith('data:image/');
+      if (!Array.isArray(data) || !data.every(ok)) throw new Error();
       if (!confirm(`Replace the current menu with ${data.length} shows from the backup?`)) return;
       if (save(data)) { items = data; renderList(); }
     } catch {
@@ -438,11 +641,12 @@
     e.target.value = '';
   });
 
-  // Stop pinch-zoom and double-tap zoom on iPad.
-  // (Double-tap zoom is turned off in the CSS with touch-action.)
+  // Stop pinch-zoom on iPad. (Double-tap zoom is turned off in the CSS.)
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 
   renderKid();
+  // Come back to the page he was last on (e.g. after a show ends).
+  showPage(Number(readJSON(PAGE_KEY, 0)) || 0, false);
 })();
 </script>
 </body>
